@@ -1,0 +1,55 @@
+name: iOS Capacitor Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and build web bundle
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+
+      - name: Install CocoaPods
+        working-directory: ios/App
+        run: pod install
+
+      - name: Build iOS App (Unsigned Archive for CI verification)
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "${{ github.workspace }}/build/WordNova.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Package IPA payload
+        run: |
+          mkdir -p ios-artifacts/Payload
+          cp -r "${{ github.workspace }}/build/WordNova.xcarchive/Products/Applications/App.app" ios-artifacts/Payload/
+          cd ios-artifacts && zip -r WordNova-unsigned.ipa Payload
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WordNova-iOS-${{ github.run_number }}
+          path: ios-artifacts/WordNova-unsigned.ipa
+          retention-days: 30

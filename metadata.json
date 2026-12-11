@@ -1,0 +1,6 @@
+{
+  "name": "WordNova",
+  "description": "Unlimited multilingual word search puzzle game with daily challenges, offline play, and native mobile support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
