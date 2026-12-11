@@ -17,17 +17,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install dependencies and build web bundle
         run: |
-          npm ci
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
           npm run build
           npx cap sync ios
 
       - name: Install CocoaPods
         working-directory: ios/App
-        run: pod install
+        run: |
+          pod install || (pod repo update && pod install)
 
       - name: Build iOS App (Unsigned Archive for CI verification)
         working-directory: ios/App
