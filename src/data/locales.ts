@@ -89,6 +89,7 @@ export interface TranslationStrings {
   haptics: string;
   largeText: string;
   showTimer: string;
+  matchEffects: string;
   shareGame: string;
   linkCopied: string;
   resetProgress: string;
@@ -189,6 +190,7 @@ const en: TranslationStrings = {
   haptics: 'Haptic Vibration',
   largeText: 'Large Grid Letters',
   showTimer: 'Show Timer',
+  matchEffects: 'Sparkle & Neon Effects',
   shareGame: 'Share WordNova',
   linkCopied: 'Share message copied',
   resetProgress: 'Reset Progress',
@@ -329,6 +331,7 @@ const TRANSLATIONS: Record<LanguageCode, Partial<TranslationStrings>> = {
     haptics: 'वाइब्रेशन',
     largeText: 'बड़े अक्षर',
     showTimer: 'टाइमर दिखाएं',
+    matchEffects: 'स्पार्कल और नियॉन इफ़ेक्ट',
     shareGame: 'WordNova शेयर करें',
     linkCopied: 'शेयर लिंक कॉपी हो गया',
     resetProgress: 'प्रोग्रेस रीसेट करें',

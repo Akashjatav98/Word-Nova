@@ -18,14 +18,28 @@ const CAPSULE_COLORS = [
 interface WordGridProps {
   board: PuzzleBoard;
   largeText: boolean;
+  animationsEnabled?: boolean;
   progressPct: number;
   onWordAttempt: (coords: GridCoord[], wordText: string) => boolean;
   onStepSound: (stepCount: number) => void;
 }
 
+interface FloatingParticle {
+  id: string;
+  xPct: number;
+  yPct: number;
+  dx: number;
+  dy: number;
+  delayMs: number;
+  size: number;
+  isStar: boolean;
+  color: string;
+}
+
 export const WordGrid: React.FC<WordGridProps> = React.memo(({
   board,
   largeText,
+  animationsEnabled = true,
   progressPct,
   onWordAttempt,
   onStepSound,
@@ -47,17 +61,23 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
     cellKeyMap: Map<string, number>;
     centerPct: { x: number; y: number };
     color: string;
+    particles: FloatingParticle[];
     triggerTime: number;
   } | null>(null);
 
   const prevFoundIdsRef = useRef<Set<string>>(new Set());
 
-  // Track newly solved words to trigger on-grid wave pop, capsule flash, and floating badge
+  // Track newly solved words to trigger floating particles, neon shimmer, wave pop, and badge
   useEffect(() => {
     const currentFound = board.placed.filter((p) => p.found);
     const newlyFound = currentFound.find((p) => !prevFoundIdsRef.current.has(p.id));
 
     prevFoundIdsRef.current = new Set(currentFound.map((p) => p.id));
+
+    if (!animationsEnabled) {
+      setSolvedBurst(null);
+      return;
+    }
 
     if (newlyFound) {
       const cells = newlyFound.foundCells ?? newlyFound.cells;
@@ -70,22 +90,50 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
         const cellKeyMap = new Map<string, number>();
         cells.forEach((c, idx) => cellKeyMap.set(`${c.x},${c.y}`, idx));
 
+        // Build deterministic floating sparkles & neon embers anchored to discovered letter cells
+        const particles: FloatingParticle[] = [];
+        const maxPerCell = cells.length > 7 ? 2 : 3;
+        const angleSteps = [-70, -110, -40, -140, -90, -25];
+        cells.forEach((cell, cIdx) => {
+          const cx = ((cell.x + 0.5) / board.size) * 100;
+          const cy = ((cell.y + 0.5) / board.size) * 100;
+          for (let p = 0; p < maxPerCell; p++) {
+            const idx = cIdx * maxPerCell + p;
+            if (particles.length >= 18) break;
+            const deg = angleSteps[idx % angleSteps.length] + ((idx * 17) % 24) - 12;
+            const rad = (deg * Math.PI) / 180;
+            const dist = 22 + ((idx * 11) % 24);
+            particles.push({
+              id: `pt-${newlyFound.id}-${idx}`,
+              xPct: cx + (((idx % 3) - 1) * 1.4),
+              yPct: cy + (((idx % 2) - 0.5) * 1.6),
+              dx: Math.round(Math.cos(rad) * dist),
+              dy: Math.round(Math.sin(rad) * dist),
+              delayMs: cIdx * 32 + p * 45,
+              size: idx % 2 === 0 ? 11 : 6,
+              isStar: idx % 2 === 0,
+              color: idx % 3 === 0 ? '#ffffff' : color,
+            });
+          }
+        });
+
         setSolvedBurst({
           id: newlyFound.id,
           cells,
           cellKeyMap,
           centerPct: { x: midX, y: midY },
           color,
+          particles,
           triggerTime: Date.now(),
         });
 
         const timer = window.setTimeout(() => {
           setSolvedBurst((cur) => (cur?.id === newlyFound.id ? null : cur));
-        }, 900);
+        }, 950);
         return () => window.clearTimeout(timer);
       }
     }
-  }, [board.placed, board.size]);
+  }, [animationsEnabled, board.placed, board.size]);
 
   useEffect(() => {
     activePointerIdRef.current = null;
@@ -524,7 +572,7 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
             {board.placed.map((p: PlacedWord) => {
               if (!p.found) return null;
               const cells = p.foundCells ?? p.cells;
-              const isJustSolved = solvedBurst?.id === p.id;
+              const isJustSolved = animationsEnabled && solvedBurst?.id === p.id;
               const color = CAPSULE_COLORS[p.colorIndex % CAPSULE_COLORS.length];
               return (
                 <g key={`found-${p.id}`}>
@@ -546,6 +594,19 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
                     isJustSolved ? 0.96 : 0.82,
                     `cap-${p.id}`,
                     isJustSolved,
+                  )}
+                  {isJustSolved && cells.length > 0 && (
+                    <line
+                      x1={cellCenter(cells[0]).cx}
+                      y1={cellCenter(cells[0]).cy}
+                      x2={cellCenter(cells[cells.length - 1]).cx}
+                      y2={cellCenter(cells[cells.length - 1]).cy}
+                      stroke="#ffffff"
+                      strokeWidth={28}
+                      strokeLinecap="round"
+                      className="animate-neon-sweep pointer-events-none"
+                      style={{ filter: `drop-shadow(0 0 10px ${color})` }}
+                    />
                   )}
                 </g>
               );
@@ -573,7 +634,7 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
                 const isHintFirst = hintMap.firsts.has(key);
                 const isHintEnd = hintMap.seconds.has(key);
                 const isFocused = focusedCell?.x === x && focusedCell?.y === y;
-                const burstIdx = solvedBurst?.cellKeyMap.get(key);
+                const burstIdx = animationsEnabled ? solvedBurst?.cellKeyMap.get(key) : undefined;
                 const isBursting = burstIdx !== undefined;
 
                 return (
@@ -603,6 +664,16 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
                       outlineOffset: '-2px',
                     }}
                   >
+                    {isBursting && solvedBurst && (
+                      <span
+                        className="pointer-events-none absolute inset-0 rounded-lg animate-neon-shimmer"
+                        style={{
+                          animationDelay: `${burstIdx * 40}ms`,
+                          boxShadow: `inset 0 0 10px #ffffff, 0 0 12px ${solvedBurst.color}`,
+                          border: `1.5px solid #ffffffcc`,
+                        }}
+                      />
+                    )}
                     <span className="pointer-events-none">{letter}</span>
                     {isHintFirst && (
                       <span
@@ -616,27 +687,54 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
             )}
           </div>
 
-          {/* Layer 3: Floating celebration effect right over the newly matched word */}
-          {solvedBurst && (
-            <div
-              key={solvedBurst.triggerTime}
-              className="pointer-events-none absolute z-30 flex items-center justify-center animate-match-burst"
-              style={{
-                left: `${solvedBurst.centerPct.x}%`,
-                top: `${solvedBurst.centerPct.y}%`,
-              }}
-            >
+          {/* Layer 3: Floating particle sparkles & celebration badge over the matched word */}
+          {animationsEnabled && solvedBurst && (
+            <div key={solvedBurst.triggerTime} className="pointer-events-none absolute inset-0 z-30 overflow-visible">
+              {solvedBurst.particles.map((pt) => (
+                <span
+                  key={pt.id}
+                  className="pointer-events-none absolute animate-grid-particle leading-none font-bold"
+                  style={
+                    {
+                      left: `${pt.xPct}%`,
+                      top: `${pt.yPct}%`,
+                      animationDelay: `${pt.delayMs}ms`,
+                      '--px': `${pt.dx}px`,
+                      '--py': `${pt.dy}px`,
+                      color: pt.color,
+                      fontSize: pt.isStar ? `${pt.size}px` : undefined,
+                      width: pt.isStar ? undefined : `${pt.size}px`,
+                      height: pt.isStar ? undefined : `${pt.size}px`,
+                      borderRadius: pt.isStar ? undefined : '9999px',
+                      backgroundColor: pt.isStar ? undefined : pt.color,
+                      boxShadow: `0 0 8px ${pt.color}`,
+                      textShadow: pt.isStar ? `0 0 8px ${pt.color}` : undefined,
+                    } as React.CSSProperties
+                  }
+                >
+                  {pt.isStar ? '✦' : null}
+                </span>
+              ))}
+
               <div
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full shadow-2xl font-display font-black text-xs tracking-wider whitespace-nowrap"
+                className="pointer-events-none absolute flex items-center justify-center animate-match-burst"
                 style={{
-                  background: `linear-gradient(135deg, ${solvedBurst.color}, #ffffff)`,
-                  color: '#071713',
-                  boxShadow: `0 0 22px ${solvedBurst.color}cc, 0 4px 14px rgba(0,0,0,0.6)`,
+                  left: `${solvedBurst.centerPct.x}%`,
+                  top: `${solvedBurst.centerPct.y}%`,
                 }}
               >
-                <span>✦</span>
-                <span>MATCH!</span>
-                <span>✦</span>
+                <div
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full shadow-2xl font-display font-black text-xs tracking-wider whitespace-nowrap"
+                  style={{
+                    background: `linear-gradient(135deg, ${solvedBurst.color}, #ffffff)`,
+                    color: '#071713',
+                    boxShadow: `0 0 22px ${solvedBurst.color}cc, 0 4px 14px rgba(0,0,0,0.6)`,
+                  }}
+                >
+                  <span>✦</span>
+                  <span>MATCH!</span>
+                  <span>✦</span>
+                </div>
               </div>
             </div>
           )}

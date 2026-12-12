@@ -250,6 +250,63 @@ body {
   animation: matchBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes gridParticle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--px, 0px) * 0.25), calc(-50% + var(--py, -10px) * 0.25)) scale(1.15) rotate(25deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, -34px))) scale(0.15) rotate(95deg);
+  }
+}
+
+.animate-grid-particle {
+  animation: gridParticle 0.82s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes neonCellShimmer {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  30% {
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.animate-neon-shimmer {
+  animation: neonCellShimmer 0.78s ease-out both;
+}
+
+@keyframes neonSweep {
+  0% {
+    stroke-dashoffset: 1000;
+    stroke-opacity: 0.95;
+  }
+  65% {
+    stroke-opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    stroke-opacity: 0;
+  }
+}
+
+.animate-neon-sweep {
+  stroke-dasharray: 1000;
+  animation: neonSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

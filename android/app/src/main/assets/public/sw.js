@@ -96,7 +96,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "ab474dc032aa192b37d216a6573f1379"
   }, {
     "url": "index.html",
-    "revision": "15ccbf2553c5874e997505e15d6de166"
+    "revision": "6859254ad9b8b2141728a84f56250c2f"
   }, {
     "url": "icon.svg",
     "revision": "1cf9ea8248df6e7c1e7b42495275c121"
@@ -104,25 +104,25 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "apple-touch-icon.png",
     "revision": "115ee159d600e8b2025b79fb6ae0c182"
   }, {
-    "url": "assets/web-wNAUzi4Z.js",
+    "url": "assets/web-ihw3jglM.js",
     "revision": null
   }, {
-    "url": "assets/web-DIz6okzo.js",
+    "url": "assets/web-XtTrRbeB.js",
     "revision": null
   }, {
-    "url": "assets/web-DIyBGpof.js",
+    "url": "assets/web-CW9mOXl7.js",
     "revision": null
   }, {
-    "url": "assets/web-CCuW1wdt.js",
+    "url": "assets/web-BaW3h3WT.js",
     "revision": null
   }, {
-    "url": "assets/web-6DNPdw9t.js",
+    "url": "assets/web-1rA6TeYw.js",
     "revision": null
   }, {
-    "url": "assets/index-FC6az5lG.css",
+    "url": "assets/index-FyGktLRB.css",
     "revision": null
   }, {
-    "url": "assets/index-Djgwkv6a.js",
+    "url": "assets/index-DGNAorh6.js",
     "revision": null
   }, {
     "url": "assets/aistudio/WordNova___Unlimited_Word_Search__1__42e0d3b4.html",

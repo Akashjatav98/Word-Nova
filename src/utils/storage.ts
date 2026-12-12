@@ -24,6 +24,7 @@ export function getDefaultSettings(): GameSettings {
     boardTheme: 'forest',
     largeText: false,
     timerVisible: true,
+    animationsEnabled: true,
     dailyReminderEnabled: false,
     dailyReminderHour: 9,
     dailyReminderMinute: 0,

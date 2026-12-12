@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Share2,
   ShieldCheck,
+  Sparkles,
   Type,
   Vibrate,
   Volume2,
@@ -188,6 +189,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               label={strings.showTimer}
               checked={settings.timerVisible}
               onToggle={() => onUpdateSettings({ timerVisible: !settings.timerVisible })}
+            />
+            <ToggleRow
+              icon={<Sparkles className="h-4.5 w-4.5" />}
+              label={strings.matchEffects}
+              checked={settings.animationsEnabled}
+              onToggle={() => onUpdateSettings({ animationsEnabled: !settings.animationsEnabled })}
             />
           </div>
         </section>

@@ -72,6 +72,7 @@ export interface GameSettings {
   boardTheme: ThemeId;
   largeText: boolean;
   timerVisible: boolean;
+  animationsEnabled: boolean;
   dailyReminderEnabled: boolean;
   dailyReminderHour: number;
   dailyReminderMinute: number;

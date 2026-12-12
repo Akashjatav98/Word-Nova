@@ -1153,6 +1153,7 @@ export default function App() {
               <WordGrid
                 board={board}
                 largeText={settings.largeText}
+                animationsEnabled={settings.animationsEnabled}
                 progressPct={progressPct}
                 onWordAttempt={handleWordAttempt}
                 onStepSound={handleStepSound}
