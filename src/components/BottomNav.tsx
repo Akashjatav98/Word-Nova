@@ -43,7 +43,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelect(item.id)}
-              className="relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] transition-colors"
+              className="relative min-w-0 overflow-hidden flex flex-col items-center justify-center gap-0.5 min-h-[48px] px-0.5 transition-colors"
               style={{
                 color: isActive ? 'var(--accent)' : 'var(--text-secondary)',
               }}
@@ -57,7 +57,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   />
                 )}
               </span>
-              <span className={`text-[10px] tracking-tight whitespace-nowrap ${isActive ? 'font-bold' : 'font-medium'}`}>
+              <span className={`max-w-full truncate text-[10px] tracking-tight whitespace-nowrap ${isActive ? 'font-bold' : 'font-medium'}`}>
                 {item.label}
               </span>
               {isActive && (

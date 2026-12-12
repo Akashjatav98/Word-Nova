@@ -18,9 +18,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies and build web bundle
+      - name: Install dependencies, lint, and build web bundle
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          rm -f package-lock.json
+          npm install --no-audit --no-fund
+          npm run lint
           npm run build
           npx cap sync ios
 
@@ -39,6 +41,8 @@ jobs:
             -sdk iphoneos \
             -archivePath "${{ github.workspace }}/build/WordNova.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             archive
 
       - name: Package IPA payload

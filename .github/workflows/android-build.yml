@@ -47,7 +47,7 @@ jobs:
 
       - name: Install dependencies and verify TypeScript
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm ci || npm install --no-audit --no-fund
           npm run lint
 
       - name: Build web bundle and sync Capacitor Android

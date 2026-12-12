@@ -66,6 +66,15 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
   } | null>(null);
 
   const prevFoundIdsRef = useRef<Set<string>>(new Set());
+  const burstTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (burstTimerRef.current !== null) {
+        window.clearTimeout(burstTimerRef.current);
+      }
+    };
+  }, []);
 
   // Track newly solved words to trigger floating particles, neon shimmer, wave pop, and badge
   useEffect(() => {
@@ -75,6 +84,10 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
     prevFoundIdsRef.current = new Set(currentFound.map((p) => p.id));
 
     if (!animationsEnabled) {
+      if (burstTimerRef.current !== null) {
+        window.clearTimeout(burstTimerRef.current);
+        burstTimerRef.current = null;
+      }
       setSolvedBurst(null);
       return;
     }
@@ -117,6 +130,9 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
           }
         });
 
+        if (burstTimerRef.current !== null) {
+          window.clearTimeout(burstTimerRef.current);
+        }
         setSolvedBurst({
           id: newlyFound.id,
           cells,
@@ -127,10 +143,10 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
           triggerTime: Date.now(),
         });
 
-        const timer = window.setTimeout(() => {
+        burstTimerRef.current = window.setTimeout(() => {
+          burstTimerRef.current = null;
           setSolvedBurst((cur) => (cur?.id === newlyFound.id ? null : cur));
         }, 950);
-        return () => window.clearTimeout(timer);
       }
     }
   }, [animationsEnabled, board.placed, board.size]);
@@ -142,6 +158,10 @@ export const WordGrid: React.FC<WordGridProps> = React.memo(({
     tapAnchorRef.current = null;
     lastStepLenRef.current = 0;
     prevFoundIdsRef.current = new Set(board.placed.filter((p) => p.found).map((p) => p.id));
+    if (burstTimerRef.current !== null) {
+      window.clearTimeout(burstTimerRef.current);
+      burstTimerRef.current = null;
+    }
     setTapAnchor(null);
     setActiveLine([]);
     setFocusedCell(null);
